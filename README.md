@@ -1,0 +1,52 @@
+# Mangalashtak — Maharashtra Matrimony
+
+Full-stack matrimony application tailored for Maharashtrian brides, grooms, and families across all 35 districts of Maharashtra.
+
+## Stack
+- **Frontend (`Client/`)**: React 18, TypeScript, Vite, Tailwind CSS v4, React Router, `@clerk/react`
+- **Backend (`Server/`)**: Node.js (ESM), Express, `@clerk/express`, `@neondatabase/serverless`
+- **Authentication**: Clerk
+- **Database**: Neon Serverless PostgreSQL
+
+## Setup
+
+### 1. Configure Neon & Clerk Environment Variables
+
+Copy the example environment files and fill in your credentials:
+
+```bash
+cp Server/.env.example Server/.env
+cp Client/.env.example Client/.env
+```
+
+- **Server/.env**:
+  - `DATABASE_URL`: Your Neon PostgreSQL connection string (`postgresql://...?sslmode=require`)
+  - `CLERK_PUBLISHABLE_KEY` & `CLERK_SECRET_KEY`: From [Clerk Dashboard](https://dashboard.clerk.com)
+- **Client/.env**:
+  - `VITE_CLERK_PUBLISHABLE_KEY`: Your Clerk publishable key (`pk_test_...`)
+
+### 2. Initialize & Seed Neon Database
+
+```bash
+cd Server
+npm install
+npm run db:init
+npm run db:seed
+```
+
+*(The server also auto-initializes the schema and seeds 10 sample Maharashtra profiles if the `profiles` table is empty on startup.)*
+
+### 3. Run Backend & Frontend
+
+Terminal 1 (Backend on `http://localhost:5000`):
+```bash
+cd Server
+npm run dev
+```
+
+Terminal 2 (Frontend on `http://localhost:5173`):
+```bash
+cd Client
+npm install
+npm run dev
+```

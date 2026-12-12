@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-maroon: #7A1C24;
+    --color-maroon-dark: #5B1218;
+    --color-saffron: #D97706;
+    --color-gold: #C28E2B;
+    --color-cream: #FDFBF7;
+    --color-ink: #1F1A17;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #FDFBF7;
+    color: #1F1A17;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  .font-marathi {
+    font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+  }
+}
+
+.paithani-gradient {
+  background: linear-gradient(135deg, #6E141D 0%, #8E1F28 55%, #B45309 100%);
+}
+
+.gold-border-pattern {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #D97706 0px,
+    #D97706 10px,
+    #7A1C24 10px,
+    #7A1C24 20px,
+    #F59E0B 20px,
+    #F59E0B 24px
+  );
+}
