@@ -82,11 +82,8 @@
     outline-offset: -3mm;
     padding: 9mm 8mm 12mm;
     color: #1f1a17;
-    background:
-      linear-gradient(90deg, rgba(122,28,36,.035) 1px, transparent 1px),
-      linear-gradient(rgba(122,28,36,.035) 1px, transparent 1px),
-      #fffdf8;
-    background-size: 8mm 8mm;
+    background: #fffaf0 url("/mandala-pattern.svg") repeat;
+    background-size: 38mm 38mm;
     font-family: Arial, sans-serif;
   }
 
@@ -155,25 +152,70 @@
   }
 
   .print-biodata .print-header {
-    text-align: center;
+    display: grid;
+    grid-template-columns: 28mm 1fr 30mm;
+    align-items: center;
+    gap: 5mm;
     border: 1px solid #d97706;
     border-bottom: 3px solid #7a1c24;
     border-radius: 4px;
     background: linear-gradient(135deg, #fffaf0 0%, #fff 60%, #fff7ea 100%);
     box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #c28e2b;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    padding: 5mm;
+    margin-bottom: 6mm;
   }
 
-  .print-biodata .print-header h1 {
+  .print-biodata .print-ganesha {
+    display: block;
+    width: 26mm;
+    height: 26mm;
+    object-fit: contain;
+  }
+
+  .print-biodata .print-title {
+    text-align: center;
+  }
+
+  .print-biodata .print-title h1 {
     color: #7a1c24;
-    font-size: 22px;
-    margin: 0 0 4px;
+    font-size: 20px;
+    margin: 0;
   }
 
-  .print-biodata .print-header h2 {
-    font-size: 17px;
+  .print-biodata .print-title p {
+    color: #8d5c16;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 1mm 0 2mm;
+  }
+
+  .print-biodata .print-title h2 {
+    font-size: 14px;
     margin: 0;
+  }
+
+  .print-biodata .print-profile-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27mm;
+    height: 32mm;
+    overflow: hidden;
+    border: 1.5mm double #9b252c;
+    outline: .6mm solid #d59a31;
+    outline-offset: 1mm;
+    background: #fff5dc;
+    color: #9b252c;
+    font-family: Georgia, serif;
+    font-size: 24pt;
+    font-weight: 700;
+  }
+
+  .print-biodata .print-profile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .print-biodata section {

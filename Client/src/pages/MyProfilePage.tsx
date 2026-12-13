@@ -666,8 +666,19 @@ export default function MyProfilePage() {
           <span>मंगलाष्टक</span>
         </div>
         <div className="print-header">
-          <h1>Mangalashtak - Maharashtra Matrimony Biodata</h1>
-          <h2>{form.full_name || 'Name not provided'} ({form.gender})</h2>
+          <img className="print-ganesha" src="/ganesha-biodata.svg" alt="Ganesha" />
+          <div className="print-title">
+            <h1>Mangalashtak</h1>
+            <p>Maharashtra Matrimony Biodata</p>
+            <h2>{form.full_name || 'Name not provided'} ({form.gender})</h2>
+          </div>
+          <div className="print-profile-photo">
+            {form.avatar_url ? (
+              <img src={form.avatar_url} alt={`${form.full_name} profile`} />
+            ) : (
+              <span>{form.full_name.trim().charAt(0).toUpperCase() || 'M'}</span>
+            )}
+          </div>
         </div>
 
         <section>

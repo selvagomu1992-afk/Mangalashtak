@@ -439,8 +439,19 @@ export default function ProfileDetailPage() {
           <span>मंगलाष्टक</span>
         </div>
         <div className="print-header">
-          <h1>Mangalashtak - Maharashtra Matrimony Biodata</h1>
-          <h2>{profile.full_name} ({profile.gender})</h2>
+          <img className="print-ganesha" src="/ganesha-biodata.svg" alt="Ganesha" />
+          <div className="print-title">
+            <h1>Mangalashtak</h1>
+            <p>Maharashtra Matrimony Biodata</p>
+            <h2>{profile.full_name} ({profile.gender})</h2>
+          </div>
+          <div className="print-profile-photo">
+            {profile.avatar_url ? (
+              <img src={profile.avatar_url} alt={`${profile.full_name} profile`} />
+            ) : (
+              <span>{profile.full_name.trim().charAt(0).toUpperCase() || 'M'}</span>
+            )}
+          </div>
         </div>
         <section>
           <h3>Personal Details</h3>
