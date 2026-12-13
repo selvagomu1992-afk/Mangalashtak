@@ -69,14 +69,59 @@
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
+    min-height: 270mm;
+    box-sizing: border-box;
+    border: 2mm solid #7a1c24;
+    border-top: 5mm solid #7a1c24;
+    outline: 1mm solid #d97706;
+    outline-offset: -3mm;
+    padding: 9mm 8mm 12mm;
     color: #1f1a17;
-    background: #fff;
+    background:
+      linear-gradient(90deg, rgba(122,28,36,.035) 1px, transparent 1px),
+      linear-gradient(rgba(122,28,36,.035) 1px, transparent 1px),
+      #fffdf8;
+    background-size: 8mm 8mm;
     font-family: Arial, sans-serif;
+  }
+
+  .print-biodata::before {
+    content: "";
+    position: absolute;
+    left: 8mm;
+    right: 8mm;
+    top: 3mm;
+    height: 2mm;
+    background: repeating-linear-gradient(
+      90deg,
+      #d97706 0,
+      #d97706 8mm,
+      #c28e2b 8mm,
+      #c28e2b 10mm,
+      #7a1c24 10mm,
+      #7a1c24 18mm
+    );
+  }
+
+  .print-biodata::after {
+    content: "MANGALASHTAK  |  MANGALASHTAK";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 3mm;
+    text-align: center;
+    color: #7a1c24;
+    font-size: 7pt;
+    letter-spacing: 2px;
   }
 
   .print-biodata .print-header {
     text-align: center;
+    border: 1px solid #d97706;
     border-bottom: 3px solid #7a1c24;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #fffaf0 0%, #fff 60%, #fff7ea 100%);
+    box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #c28e2b;
     padding-bottom: 10px;
     margin-bottom: 14px;
   }
@@ -95,9 +140,11 @@
   .print-biodata section {
     break-inside: avoid;
     border: 1px solid #ddd1bf;
+    border-left: 3px solid #d97706;
     border-radius: 6px;
     padding: 10px 12px;
     margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.94);
   }
 
   .print-biodata h3 {

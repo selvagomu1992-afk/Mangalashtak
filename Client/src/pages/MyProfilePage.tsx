@@ -662,7 +662,7 @@ export default function MyProfilePage() {
 
       <div className="print-biodata">
         <div className="print-header">
-          <h1>Maharashtra Matrimony Biodata</h1>
+          <h1>Mangalashtak - Maharashtra Matrimony Biodata</h1>
           <h2>{form.full_name || 'Name not provided'} ({form.gender})</h2>
         </div>
 
