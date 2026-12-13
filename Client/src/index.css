@@ -52,8 +52,8 @@
   }
 
   @page {
-    size: A4;
-    margin: 12mm;
+    size: letter;
+    margin: 0;
   }
 
   body {
@@ -72,9 +72,10 @@
   .print-biodata {
     display: block;
     position: absolute;
-    inset: 0 auto auto 0;
-    width: 100%;
-    min-height: 270mm;
+    top: 2.5%;
+    left: 2.5%;
+    width: 95%;
+    height: 95%;
     box-sizing: border-box;
     border: 12mm solid transparent;
     padding: 5mm 5mm 10mm;
@@ -85,10 +86,11 @@
 
   .print-biodata .print-background-image {
     position: fixed;
-    inset: 12mm;
+    top: calc(2.5% + 12mm);
+    left: calc(2.5% + 12mm);
     z-index: 0;
-    width: calc(100% - 24mm);
-    height: calc(100% - 24mm);
+    width: calc(95% - 24mm);
+    height: calc(95% - 24mm);
     object-fit: cover;
     opacity: .3;
     pointer-events: none;
@@ -112,7 +114,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 3mm;
+    bottom: 8mm;
     z-index: 3;
     text-align: center;
     color: #7a1c24;
