@@ -97,10 +97,10 @@
     left: 50%;
     top: 54%;
     z-index: 1;
-    width: 105mm;
-    height: 105mm;
+    width: 130mm;
+    height: 130mm;
     transform: translate(-50%, -50%);
-    opacity: .11;
+    opacity: .32;
     object-fit: contain;
     pointer-events: none;
   }
@@ -216,7 +216,7 @@
     border-radius: 6px;
     padding: 10px 12px;
     margin-bottom: 10px;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.66);
   }
 
   .print-biodata h3 {
