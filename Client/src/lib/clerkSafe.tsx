@@ -3,6 +3,7 @@ import {
   ClerkProvider,
   UserButton,
   useAuth,
+  useClerk,
   useUser,
 } from '@clerk/react';
 
@@ -18,6 +19,7 @@ interface AppAuthState {
   userFullName: string | null;
   userEmail: string | null;
   getToken: () => Promise<string | null>;
+  signOut: () => Promise<void>;
 }
 
 const AppAuthContext = createContext<AppAuthState>({
@@ -28,10 +30,12 @@ const AppAuthContext = createContext<AppAuthState>({
   userFullName: null,
   userEmail: null,
   getToken: async () => null,
+  signOut: async () => undefined,
 });
 
 function ClerkBridge({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, userId, getToken } = useAuth();
+  const { signOut } = useClerk();
   const { user } = useUser();
 
   return (
@@ -49,6 +53,9 @@ function ClerkBridge({ children }: { children: React.ReactNode }) {
           } catch {
             return null;
           }
+        },
+        signOut: async () => {
+          await signOut({ redirectUrl: '/' });
         },
       }}
     >
@@ -69,6 +76,7 @@ export function AppAuthProvider({ children }: { children: React.ReactNode }) {
           userFullName: null,
           userEmail: null,
           getToken: async () => null,
+          signOut: async () => undefined,
         }}
       >
         {children}

@@ -1,11 +1,11 @@
 import { Link, NavLink } from 'react-router-dom';
-import { Crown, HeartHandshake, Menu, Search, ShieldCheck, UserCheck, Users, X } from 'lucide-react';
+import { Crown, HeartHandshake, LogOut, Menu, Search, ShieldCheck, UserCheck, Users, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fetchAdminMe } from '../lib/api';
 import { SafeUserButton, useAppAuth } from '../lib/clerkSafe';
 
 export default function Navbar() {
-  const { isSignedIn, getToken } = useAppAuth();
+  const { isSignedIn, getToken, signOut } = useAppAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -25,6 +25,11 @@ export default function Navbar() {
         ? 'bg-[#7A1C24]/10 text-[#7A1C24]'
         : 'text-[#4B3F39] hover:text-[#7A1C24] hover:bg-[#7A1C24]/5'
     }`;
+
+  async function handleLogout() {
+    setMobileOpen(false);
+    await signOut();
+  }
 
   return (
     <header className="sticky top-0 z-40 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DFD1]">
@@ -85,6 +90,14 @@ export default function Navbar() {
                   Edit Biodata
                 </Link>
                 <SafeUserButton />
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#7A1C24] border border-[#7A1C24]/25 hover:bg-[#7A1C24]/5 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
               </div>
             ) : (
               <>
@@ -165,6 +178,14 @@ export default function Navbar() {
               <div className="flex items-center gap-3">
                 <SafeUserButton />
                 <span className="text-sm text-[#4B3F39]">Signed in with Clerk</span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#7A1C24] border border-[#7A1C24]/25"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
               </div>
             ) : (
               <div className="flex items-center gap-2 w-full">
