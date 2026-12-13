@@ -661,10 +661,8 @@ export default function MyProfilePage() {
       </form>
 
       <div className="print-biodata">
-        <div className="print-watermark" aria-hidden="true">
-          MANGALASHTAK
-          <span>मंगलाष्टक</span>
-        </div>
+        <img className="print-frame-image" src="/mandala-frame.svg" alt="" aria-hidden="true" />
+        <img className="print-god-watermark" src="/ganesha-biodata.svg" alt="" aria-hidden="true" />
         <div className="print-header">
           <img className="print-ganesha" src="/ganesha-biodata.svg" alt="Ganesha" />
           <div className="print-title">

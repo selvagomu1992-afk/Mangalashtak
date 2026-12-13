@@ -76,15 +76,33 @@
     width: 100%;
     min-height: 270mm;
     box-sizing: border-box;
-    border: 2mm solid #7a1c24;
-    border-top: 5mm solid #7a1c24;
-    outline: 1mm solid #d97706;
-    outline-offset: -3mm;
-    padding: 9mm 8mm 12mm;
+    padding: 12mm 12mm 16mm;
     color: #1f1a17;
     background: #fffaf0 url("/mandala-pattern.svg") repeat;
     background-size: 38mm 38mm;
     font-family: Arial, sans-serif;
+  }
+
+  .print-biodata .print-frame-image {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .print-biodata .print-god-watermark {
+    position: fixed;
+    left: 50%;
+    top: 54%;
+    z-index: 1;
+    width: 105mm;
+    height: 105mm;
+    transform: translate(-50%, -50%);
+    opacity: .11;
+    object-fit: contain;
+    pointer-events: none;
   }
 
   .print-biodata::before {
@@ -111,44 +129,17 @@
     left: 0;
     right: 0;
     bottom: 3mm;
+    z-index: 3;
     text-align: center;
     color: #7a1c24;
     font-size: 7pt;
     letter-spacing: 2px;
   }
 
-  .print-biodata .print-watermark {
-    position: fixed;
-    left: 50%;
-    top: 52%;
-    transform: translate(-50%, -50%) rotate(-28deg);
-    z-index: 0;
-    width: 160mm;
-    text-align: center;
-    color: rgba(122, 28, 36, 0.09);
-    border: 2px solid rgba(194, 142, 43, 0.10);
-    border-radius: 50%;
-    padding: 18mm 5mm;
-    font-family: Georgia, serif;
-    font-size: 30pt;
-    font-weight: 800;
-    letter-spacing: 3px;
-    line-height: 1.1;
-    pointer-events: none;
-  }
-
-  .print-biodata .print-watermark span {
-    display: block;
-    margin-top: 3mm;
-    color: rgba(217, 119, 6, 0.10);
-    font-family: "Noto Sans Devanagari", sans-serif;
-    font-size: 28pt;
-  }
-
   .print-biodata .print-header,
   .print-biodata section {
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
   .print-biodata .print-header {
