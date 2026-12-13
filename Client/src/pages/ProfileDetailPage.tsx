@@ -26,6 +26,9 @@ import { useAppAuth } from '../lib/clerkSafe';
 import type { Profile } from '../types/matrimony';
 import ProfileAvatar from '../components/ProfileAvatar';
 import InterestModal from '../components/InterestModal';
+import pdfBackground from '../assets/background.jpg';
+import pdfFrame from '../assets/frame02.jpg';
+import pdfGanesha from '../assets/OIP.webp';
 
 export default function ProfileDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -433,11 +436,14 @@ export default function ProfileDetailPage() {
         </div>
       </div>
 
-      <div className="print-biodata">
-        <img className="print-frame-image" src="/mandala-frame.svg" alt="" aria-hidden="true" />
-        <img className="print-god-watermark" src="/ganesha-biodata.svg" alt="" aria-hidden="true" />
+      <div
+        className="print-biodata"
+        style={{ borderImage: `url("${pdfFrame}") 14% / 12mm / 0 stretch` }}
+      >
+        <img className="print-background-image" src={pdfBackground} alt="" aria-hidden="true" />
+        <img className="print-god-watermark" src={pdfGanesha} alt="" aria-hidden="true" />
         <div className="print-header">
-          <img className="print-ganesha" src="/ganesha-biodata.svg" alt="Ganesha" />
+          <img className="print-ganesha" src={pdfGanesha} alt="Ganesha" />
           <div className="print-title">
             <h1>Mangalashtak</h1>
             <p>Maharashtra Matrimony Biodata</p>

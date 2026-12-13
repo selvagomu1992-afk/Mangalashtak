@@ -12,6 +12,9 @@ import {
 import { fetchMyProfile, saveMyProfile } from '../lib/api';
 import { useAppAuth } from '../lib/clerkSafe';
 import ClerkAuthNotice from '../components/ClerkAuthNotice';
+import pdfBackground from '../assets/background.jpg';
+import pdfFrame from '../assets/frame02.jpg';
+import pdfGanesha from '../assets/OIP.webp';
 
 interface ProfileFormState {
   full_name: string;
@@ -660,11 +663,14 @@ export default function MyProfilePage() {
         </div>
       </form>
 
-      <div className="print-biodata">
-        <img className="print-frame-image" src="/mandala-frame.svg" alt="" aria-hidden="true" />
-        <img className="print-god-watermark" src="/ganesha-biodata.svg" alt="" aria-hidden="true" />
+      <div
+        className="print-biodata"
+        style={{ borderImage: `url("${pdfFrame}") 14% / 12mm / 0 stretch` }}
+      >
+        <img className="print-background-image" src={pdfBackground} alt="" aria-hidden="true" />
+        <img className="print-god-watermark" src={pdfGanesha} alt="" aria-hidden="true" />
         <div className="print-header">
-          <img className="print-ganesha" src="/ganesha-biodata.svg" alt="Ganesha" />
+          <img className="print-ganesha" src={pdfGanesha} alt="Ganesha" />
           <div className="print-title">
             <h1>Mangalashtak</h1>
             <p>Maharashtra Matrimony Biodata</p>
