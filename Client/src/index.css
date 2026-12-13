@@ -46,6 +46,11 @@
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   @page {
     size: A4;
     margin: 12mm;
@@ -113,6 +118,40 @@
     color: #7a1c24;
     font-size: 7pt;
     letter-spacing: 2px;
+  }
+
+  .print-biodata .print-watermark {
+    position: fixed;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%) rotate(-28deg);
+    z-index: 0;
+    width: 160mm;
+    text-align: center;
+    color: rgba(122, 28, 36, 0.09);
+    border: 2px solid rgba(194, 142, 43, 0.10);
+    border-radius: 50%;
+    padding: 18mm 5mm;
+    font-family: Georgia, serif;
+    font-size: 30pt;
+    font-weight: 800;
+    letter-spacing: 3px;
+    line-height: 1.1;
+    pointer-events: none;
+  }
+
+  .print-biodata .print-watermark span {
+    display: block;
+    margin-top: 3mm;
+    color: rgba(217, 119, 6, 0.10);
+    font-family: "Noto Sans Devanagari", sans-serif;
+    font-size: 28pt;
+  }
+
+  .print-biodata .print-header,
+  .print-biodata section {
+    position: relative;
+    z-index: 1;
   }
 
   .print-biodata .print-header {

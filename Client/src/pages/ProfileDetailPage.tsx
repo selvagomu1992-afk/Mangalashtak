@@ -434,6 +434,10 @@ export default function ProfileDetailPage() {
       </div>
 
       <div className="print-biodata">
+        <div className="print-watermark" aria-hidden="true">
+          MANGALASHTAK
+          <span>मंगलाष्टक</span>
+        </div>
         <div className="print-header">
           <h1>Mangalashtak - Maharashtra Matrimony Biodata</h1>
           <h2>{profile.full_name} ({profile.gender})</h2>
