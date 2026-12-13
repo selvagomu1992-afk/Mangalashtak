@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: maharashtra-matrimony
+    runtime: node
+    plan: free
+    buildCommand: npm install --prefix Server && npm run build
+    startCommand: npm --prefix Server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: CLIENT_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CASHFREE_APP_ID
+        sync: false
+      - key: CASHFREE_SECRET_KEY
+        sync: false
+      - key: CASHFREE_ENV
+        value: production
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ADMIN_CLERK_IDS
+        sync: false

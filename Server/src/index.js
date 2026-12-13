@@ -1,6 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { checkDatabaseHealth, isDatabaseConfigured } from './db/index.js';
 import { seedDatabase } from './db/seed.js';
 import { createClerkMiddleware, isClerkConfigured } from './middleware/auth.js';
@@ -22,10 +25,25 @@ dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(__dirname, '../../Client/dist');
+
+const allowedClientOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: allowedClientOrigins.length > 0
+      ? (origin, callback) => {
+          if (!origin || allowedClientOrigins.includes(origin)) {
+            callback(null, true);
+          } else {
+            callback(new Error('Origin not allowed'));
+          }
+        }
+      : true,
     credentials: true,
   })
 );
@@ -67,6 +85,13 @@ app.use('/api/interests', interestRoutes);
 app.use('/api/shortlists', shortlistRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
+
+if (existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 app.use((err, _req, res, _next) => {
   console.error('Unhandled API error:', err);
