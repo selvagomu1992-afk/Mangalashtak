@@ -11,6 +11,7 @@ import {
   Lock,
   MapPin,
   Phone,
+  Download,
   Sparkles,
   Utensils,
 } from 'lucide-react';
@@ -79,6 +80,15 @@ export default function ProfileDetailPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function downloadPdf() {
+    if (!profile) return;
+    document.title = `${profile.full_name}-Biodata`;
+    window.print();
+    window.setTimeout(() => {
+      document.title = 'Maharashtra Matrimony';
+    }, 500);
   }
 
   if (loading) {
@@ -162,6 +172,14 @@ export default function ProfileDetailPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={downloadPdf}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#7A1C24] text-[#7A1C24] bg-white hover:bg-[#FFF8F0]"
+            >
+              <Download className="w-4 h-4" />
+              Download PDF
+            </button>
             {profile.is_mine ? (
               <Link
                 to="/my-profile"
@@ -413,6 +431,59 @@ export default function ProfileDetailPage() {
             )}
           </section>
         </div>
+      </div>
+
+      <div className="print-biodata">
+        <div className="print-header">
+          <h1>Maharashtra Matrimony Biodata</h1>
+          <h2>{profile.full_name} ({profile.gender})</h2>
+        </div>
+        <section>
+          <h3>Personal Details</h3>
+          <dl className="print-grid">
+            <div><dt>Age</dt><dd>{profile.age} years</dd></div>
+            <div><dt>Date of Birth</dt><dd>{profile.date_of_birth ? String(profile.date_of_birth).slice(0, 10) : 'Not specified'}</dd></div>
+            <div><dt>Height</dt><dd>{profile.height_cm ? `${profile.height_cm} cm` : 'Not specified'}</dd></div>
+            <div><dt>Marital Status</dt><dd>{profile.marital_status}</dd></div>
+            <div><dt>Religion / Community</dt><dd>{profile.religion} / {profile.community}</dd></div>
+            <div><dt>Sub-Caste</dt><dd>{profile.sub_caste || 'Not specified'}</dd></div>
+            <div><dt>Mother Tongue</dt><dd>{profile.mother_tongue}</dd></div>
+            <div><dt>Location</dt><dd>{profile.city}, {profile.district}</dd></div>
+            <div><dt>Native Place</dt><dd>{profile.native_place || profile.district}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Patrika &amp; Cultural Details</h3>
+          <dl className="print-grid">
+            <div><dt>Gotra</dt><dd>{profile.gotra || 'Not specified'}</dd></div>
+            <div><dt>Rashi</dt><dd>{profile.rashi || 'Not specified'}</dd></div>
+            <div><dt>Nakshatra</dt><dd>{profile.nakshatra || 'Not specified'}</dd></div>
+            <div><dt>Manglik</dt><dd>{profile.manglik}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Education &amp; Career</h3>
+          <dl className="print-grid">
+            <div><dt>Education</dt><dd>{profile.education}</dd></div>
+            <div><dt>College</dt><dd>{profile.college || 'Not specified'}</dd></div>
+            <div><dt>Profession</dt><dd>{profile.profession}</dd></div>
+            <div><dt>Company</dt><dd>{profile.company || 'Not specified'}</dd></div>
+            <div><dt>Annual Income</dt><dd>{profile.annual_income_lpa ? `₹${profile.annual_income_lpa} Lakhs p.a.` : 'Not specified'}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Family &amp; Lifestyle</h3>
+          <dl className="print-grid">
+            <div><dt>Family Type</dt><dd>{profile.family_type}</dd></div>
+            <div><dt>Father&apos;s Occupation</dt><dd>{profile.father_occupation || 'Not specified'}</dd></div>
+            <div><dt>Mother&apos;s Occupation</dt><dd>{profile.mother_occupation || 'Not specified'}</dd></div>
+            <div><dt>Siblings</dt><dd>{profile.siblings_summary || 'Not specified'}</dd></div>
+            <div><dt>Diet</dt><dd>{profile.diet}</dd></div>
+            <div><dt>Smoking / Drinking</dt><dd>{profile.smoking} / {profile.drinking}</dd></div>
+          </dl>
+        </section>
+        {profile.bio && <section><h3>About</h3><p>{profile.bio}</p></section>}
+        {profile.partner_expectations && <section><h3>Partner Expectations</h3><p>{profile.partner_expectations}</p></section>}
       </div>
 
       <InterestModal

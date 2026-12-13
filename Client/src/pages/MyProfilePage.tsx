@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Save, UserCheck } from 'lucide-react';
+import { CheckCircle2, Download, Save, UserCheck } from 'lucide-react';
 import {
   DIET_OPTIONS,
   MAHARASHTRA_COMMUNITIES,
@@ -192,6 +192,14 @@ export default function MyProfilePage() {
     }
   }
 
+  function downloadPdf() {
+    document.title = `${form.full_name || 'My'}-Biodata`;
+    window.print();
+    window.setTimeout(() => {
+      document.title = 'Maharashtra Matrimony';
+    }, 500);
+  }
+
   const inputClass =
     'w-full rounded-xl border border-[#D9CBB8] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#7A1C24]/25 focus:border-[#7A1C24]';
   const labelClass = 'block text-xs font-semibold text-[#5C4D44] mb-1';
@@ -199,16 +207,28 @@ export default function MyProfilePage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-6">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B45309]">
-          <UserCheck className="w-4 h-4" />
-          {hasExisting ? 'Update Biodata' : 'Create Biodata'}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+              <UserCheck className="w-4 h-4" />
+              {hasExisting ? 'Update Biodata' : 'Create Biodata'}
+            </div>
+            <h1 className="font-display text-3xl font-bold text-[#1F1A17] mt-1">
+              My Maharashtra Matrimony Biodata
+            </h1>
+            <p className="text-sm text-[#6E6058] mt-1">
+              Stored securely in Neon PostgreSQL and linked to your Clerk account.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={downloadPdf}
+            className="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-[#7A1C24] text-[#7A1C24] bg-white hover:bg-[#FFF8F0]"
+          >
+            <Download className="w-4 h-4" />
+            Download PDF
+          </button>
         </div>
-        <h1 className="font-display text-3xl font-bold text-[#1F1A17] mt-1">
-          My Maharashtra Matrimony Biodata
-        </h1>
-        <p className="text-sm text-[#6E6058] mt-1">
-          Stored securely in Neon PostgreSQL and linked to your Clerk account.
-        </p>
       </div>
 
       {savedBanner && (
@@ -639,6 +659,58 @@ export default function MyProfilePage() {
           </button>
         </div>
       </form>
+
+      <div className="print-biodata">
+        <div className="print-header">
+          <h1>Maharashtra Matrimony Biodata</h1>
+          <h2>{form.full_name || 'Name not provided'} ({form.gender})</h2>
+        </div>
+
+        <section>
+          <h3>Personal &amp; Patrika Details</h3>
+          <dl className="print-grid">
+            <div><dt>Date of Birth</dt><dd>{form.date_of_birth || 'Not specified'}</dd></div>
+            <div><dt>Height</dt><dd>{form.height_cm ? `${form.height_cm} cm` : 'Not specified'}</dd></div>
+            <div><dt>Marital Status</dt><dd>{form.marital_status}</dd></div>
+            <div><dt>Mother Tongue</dt><dd>{form.mother_tongue}</dd></div>
+            <div><dt>Religion / Community</dt><dd>{form.religion} / {form.community}</dd></div>
+            <div><dt>Sub-Caste</dt><dd>{form.sub_caste || 'Not specified'}</dd></div>
+            <div><dt>Gotra</dt><dd>{form.gotra || 'Not specified'}</dd></div>
+            <div><dt>Rashi / Nakshatra</dt><dd>{form.rashi || 'Not specified'} / {form.nakshatra || 'Not specified'}</dd></div>
+            <div><dt>Manglik</dt><dd>{form.manglik}</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h3>Location &amp; Education</h3>
+          <dl className="print-grid">
+            <div><dt>District</dt><dd>{form.district}</dd></div>
+            <div><dt>Current City</dt><dd>{form.city || 'Not specified'}</dd></div>
+            <div><dt>Native Place</dt><dd>{form.native_place || 'Not specified'}</dd></div>
+            <div><dt>Residing Country</dt><dd>{form.residing_country}</dd></div>
+            <div><dt>Education</dt><dd>{form.education || 'Not specified'}</dd></div>
+            <div><dt>College</dt><dd>{form.college || 'Not specified'}</dd></div>
+            <div><dt>Profession</dt><dd>{form.profession || 'Not specified'}</dd></div>
+            <div><dt>Company</dt><dd>{form.company || 'Not specified'}</dd></div>
+            <div><dt>Annual Income</dt><dd>{form.annual_income_lpa ? `₹${form.annual_income_lpa} Lakhs p.a.` : 'Not specified'}</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h3>Family &amp; Lifestyle</h3>
+          <dl className="print-grid">
+            <div><dt>Family Type</dt><dd>{form.family_type}</dd></div>
+            <div><dt>Father&apos;s Occupation</dt><dd>{form.father_occupation || 'Not specified'}</dd></div>
+            <div><dt>Mother&apos;s Occupation</dt><dd>{form.mother_occupation || 'Not specified'}</dd></div>
+            <div><dt>Siblings</dt><dd>{form.siblings_summary || 'Not specified'}</dd></div>
+            <div><dt>Diet</dt><dd>{form.diet}</dd></div>
+            <div><dt>Smoking / Drinking</dt><dd>{form.smoking} / {form.drinking}</dd></div>
+          </dl>
+        </section>
+
+        {form.bio && <section><h3>About</h3><p>{form.bio}</p></section>}
+        {form.partner_expectations && <section><h3>Partner Expectations</h3><p>{form.partner_expectations}</p></section>}
+      </div>
     </div>
   );
 }
