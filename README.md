@@ -50,3 +50,12 @@ cd Client
 npm install
 npm run dev
 ```
+
+### Deploy to Render
+
+Use the repository root as the service root directory. The `render.yaml` build command installs the server dependencies and builds the frontend; the start command runs the API, which serves the built frontend and its `/api` endpoints from the same origin. If configuring the service manually, use:
+
+- **Build Command:** `npm install --prefix Server && npm run build`
+- **Start Command:** `npm --prefix Server start`
+
+The client uses same-origin `/api` requests by default. If hosting the frontend separately, set `CLIENT_URL` on the server to its origin (comma-separated for multiple origins).

@@ -28,9 +28,12 @@ const PORT = Number(process.env.PORT) || 5000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(__dirname, '../../Client/dist');
 
-const allowedClientOrigins = (process.env.CLIENT_URL || '')
-  .split(',')
+const allowedClientOrigins = [
+  ...(process.env.CLIENT_URL || '').split(','),
+  process.env.RENDER_EXTERNAL_URL || '',
+]
   .map((origin) => origin.trim())
+  .map((origin) => origin.replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
