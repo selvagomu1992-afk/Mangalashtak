@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: maharashtra-matrimony
+    name: mangalash
     runtime: node
     plan: free
     buildCommand: npm install --prefix Server && npm run build
