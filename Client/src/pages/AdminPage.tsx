@@ -13,7 +13,9 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trash2,
+  UserRound,
   Users,
+  X,
 } from 'lucide-react';
 import {
   deleteAdminProfile,
@@ -36,6 +38,7 @@ import type {
 } from '../types/matrimony';
 import ClerkAuthNotice from '../components/ClerkAuthNotice';
 
+type AdminProfileRow = Profile & { membership_plan?: string };
 type AdminTab = 'overview' | 'profiles' | 'payments' | 'interests';
 
 const PLAN_OPTIONS = [
@@ -53,9 +56,10 @@ export default function AdminPage() {
   const [tab, setTab] = useState<AdminTab>('profiles');
 
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [profiles, setProfiles] = useState<(Profile & { membership_plan?: string })[]>([]);
+  const [profiles, setProfiles] = useState<AdminProfileRow[]>([]);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [interests, setInterests] = useState<AdminInterestRow[]>([]);
+  const [detailProfile, setDetailProfile] = useState<AdminProfileRow | null>(null);
 
   const [search, setSearch] = useState('');
   const [verifiedFilter, setVerifiedFilter] = useState('All');
@@ -541,6 +545,14 @@ export default function AdminPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
+                            onClick={() => setDetailProfile(p)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#E8DFD1] hover:bg-[#FAF6F0]"
+                            title="View full biodata details"
+                          >
+                            Details
+                          </button>
+                          <button
+                            type="button"
                             disabled={busyId === p.id}
                             onClick={() => handleToggleVerify(p)}
                             className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#E8DFD1] hover:bg-[#FAF6F0]"
@@ -776,6 +788,190 @@ export default function AdminPage() {
                 <p className="font-display text-2xl font-bold text-amber-950 mt-1">
                   {stats.profiles.premium_profiles}
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Profile details modal */}
+      {detailProfile && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setDetailProfile(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-[#E8DFD1] w-full max-w-3xl max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 bg-white border-b border-[#E8DFD1] px-6 py-4 flex items-start justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#B45309]">
+                  <UserRound className="w-3.5 h-3.5" />
+                  Biodata Details
+                </div>
+                <h2 className="font-display text-2xl font-bold text-[#1F1A17] mt-0.5">
+                  {detailProfile.full_name}
+                </h2>
+                <p className="text-xs text-[#6E6058] mt-0.5">
+                  {detailProfile.gender} • {detailProfile.age} yrs •{' '}
+                  {detailProfile.district}, Maharashtra
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailProfile(null)}
+                className="p-2 rounded-lg border border-[#E8DFD1] text-[#5C4D44] hover:bg-[#FAF6F0]"
+                title="Close details"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-6 py-5 space-y-6">
+              <div className="flex flex-wrap gap-2">
+                <span
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                    detailProfile.is_verified
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-800'
+                  }`}
+                >
+                  {detailProfile.is_verified ? 'Verified' : 'Unverified'}
+                </span>
+                <span
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                    detailProfile.is_active
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'bg-stone-100 text-stone-600'
+                  }`}
+                >
+                  {detailProfile.is_active ? 'Active' : 'Hidden'}
+                </span>
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF6F0] text-[#7A1C24]">
+                  Plan: {detailProfile.membership_plan || 'Free'}
+                </span>
+              </div>
+
+              {(
+                [
+                  {
+                    title: 'Identity & Location',
+                    rows: [
+                      ['Full Name', detailProfile.full_name],
+                      ['Gender', detailProfile.gender],
+                      ['Date of Birth', detailProfile.date_of_birth?.slice(0, 10)],
+                      ['Height', detailProfile.height_cm ? `${detailProfile.height_cm} cm` : null],
+                      ['Marital Status', detailProfile.marital_status],
+                      ['Mother Tongue', detailProfile.mother_tongue],
+                      ['Religion', detailProfile.religion],
+                      ['District', detailProfile.district],
+                      ['City', detailProfile.city],
+                      ['Native Place', detailProfile.native_place],
+                      ['Residing Country', detailProfile.residing_country],
+                    ],
+                  },
+                  {
+                    title: 'Community & Horoscope',
+                    rows: [
+                      ['Community', detailProfile.community],
+                      ['Sub-caste', detailProfile.sub_caste],
+                      ['Gotra', detailProfile.gotra],
+                      ['Rashi', detailProfile.rashi],
+                      ['Nakshatra', detailProfile.nakshatra],
+                      ['Manglik', detailProfile.manglik],
+                    ],
+                  },
+                  {
+                    title: 'Education & Career',
+                    rows: [
+                      ['Education', detailProfile.education],
+                      ['College', detailProfile.college],
+                      ['Profession', detailProfile.profession],
+                      ['Company', detailProfile.company],
+                      [
+                        'Annual Income',
+                        detailProfile.annual_income_lpa != null
+                          ? `₹${detailProfile.annual_income_lpa} LPA`
+                          : null,
+                      ],
+                    ],
+                  },
+                  {
+                    title: 'Lifestyle',
+                    rows: [
+                      ['Diet', detailProfile.diet],
+                      ['Smoking', detailProfile.smoking],
+                      ['Drinking', detailProfile.drinking],
+                    ],
+                  },
+                  {
+                    title: 'Family',
+                    rows: [
+                      ['Family Type', detailProfile.family_type],
+                      ['Father Occupation', detailProfile.father_occupation],
+                      ['Mother Occupation', detailProfile.mother_occupation],
+                      ['Siblings', detailProfile.siblings_summary],
+                    ],
+                  },
+                  {
+                    title: 'About & Partner Expectations',
+                    rows: [
+                      ['Bio', detailProfile.bio],
+                      ['Partner Expectations', detailProfile.partner_expectations],
+                    ],
+                  },
+                  {
+                    title: 'Account & Moderation',
+                    rows: [
+                      ['Profile ID', detailProfile.id],
+                      ['Clerk User ID', detailProfile.clerk_user_id],
+                      ['Phone', detailProfile.phone],
+                      ['Avatar URL', detailProfile.avatar_url],
+                      ['Created At', detailProfile.created_at?.replace('T', ' ').slice(0, 19)],
+                      ['Updated At', detailProfile.updated_at?.replace('T', ' ').slice(0, 19)],
+                    ],
+                  },
+                ] as { title: string; rows: [string, string | null | undefined][] }[]
+              ).map((section) => (
+                <section key={section.title}>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#7A1C24] mb-2">
+                    {section.title}
+                  </h3>
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 bg-[#FAF6F0] rounded-xl p-4">
+                    {section.rows.map(([label, value]) => (
+                      <div key={label} className="flex gap-2 text-sm">
+                        <dt className="text-[#6E6058] shrink-0">{label}:</dt>
+                        <dd className="font-medium text-[#1F1A17] break-all">
+                          {value || '—'}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleToggleVerify(detailProfile)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E8DFD1] hover:bg-[#FAF6F0]"
+                >
+                  {detailProfile.is_verified ? 'Unverify' : 'Verify'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleToggleActive(detailProfile)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E8DFD1] hover:bg-[#FAF6F0]"
+                >
+                  {detailProfile.is_active ? 'Hide Profile' : 'Activate Profile'}
+                </button>
+                <Link
+                  to={`/profiles/${detailProfile.id}`}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white paithani-gradient"
+                >
+                  Open Public Profile
+                </Link>
               </div>
             </div>
           </div>
