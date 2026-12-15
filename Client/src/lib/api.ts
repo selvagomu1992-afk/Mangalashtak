@@ -11,6 +11,7 @@ import type {
   Profile,
   ProfileFilters,
 } from '../types/matrimony';
+import { getAdminAuthHeaders } from './adminAuth';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
@@ -223,76 +224,67 @@ export async function verifyCashfreeOrder(
   );
 }
 
-export async function fetchAdminMe(
-  getToken: () => Promise<string | null>
-): Promise<AdminStatus> {
-  return request<AdminStatus>('/api/admin/me', {}, getToken);
+export async function fetchAdminMe(): Promise<AdminStatus> {
+  return request<AdminStatus>('/api/admin/me', { headers: getAdminAuthHeaders() });
 }
 
-export async function fetchAdminStats(
-  getToken: () => Promise<string | null>
-): Promise<AdminStats> {
-  return request<AdminStats>('/api/admin/stats', {}, getToken);
+export async function fetchAdminStats(): Promise<AdminStats> {
+  return request<AdminStats>('/api/admin/stats', { headers: getAdminAuthHeaders() });
 }
 
 export async function fetchAdminProfiles(
-  params: { search?: string; verified?: string; active?: string; gender?: string },
-  getToken: () => Promise<string | null>
+  params: { search?: string; verified?: string; active?: string; gender?: string }
 ): Promise<{ profiles: (Profile & { membership_plan?: string })[] }> {
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {
     if (v && v !== 'All') qs.set(k, v);
   });
-  return request(`/api/admin/profiles${qs.toString() ? `?${qs.toString()}` : ''}`, {}, getToken);
+  return request(
+    `/api/admin/profiles${qs.toString() ? `?${qs.toString()}` : ''}`,
+    { headers: getAdminAuthHeaders() }
+  );
 }
 
 export async function updateAdminProfile(
   profileId: string,
-  patch: { is_verified?: boolean; is_active?: boolean; membership_plan?: string },
-  getToken: () => Promise<string | null>
+  patch: { is_verified?: boolean; is_active?: boolean; membership_plan?: string }
 ): Promise<{ profile: Profile }> {
-  return request(
-    `/api/admin/profiles/${profileId}`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    },
-    getToken
-  );
+  return request(`/api/admin/profiles/${profileId}`, {
+    method: 'PATCH',
+    headers: getAdminAuthHeaders(),
+    body: JSON.stringify(patch),
+  });
 }
 
 export async function deleteAdminProfile(
-  profileId: string,
-  getToken: () => Promise<string | null>
+  profileId: string
 ): Promise<{ deleted: boolean }> {
-  return request(
-    `/api/admin/profiles/${profileId}`,
-    { method: 'DELETE' },
-    getToken
-  );
+  return request(`/api/admin/profiles/${profileId}`, {
+    method: 'DELETE',
+    headers: getAdminAuthHeaders(),
+  });
 }
 
-export async function fetchAdminPayments(
-  getToken: () => Promise<string | null>
-): Promise<{ payments: AdminPaymentRow[] }> {
-  return request('/api/admin/payments', {}, getToken);
+export async function fetchAdminPayments(): Promise<{ payments: AdminPaymentRow[] }> {
+  return request('/api/admin/payments', { headers: getAdminAuthHeaders() });
 }
 
 export async function syncAdminPayment(
-  orderId: string,
-  getToken: () => Promise<string | null>
+  orderId: string
 ): Promise<{ payment: AdminPaymentRow }> {
-  return request(`/api/admin/payments/${orderId}/sync`, { method: 'POST' }, getToken);
+  return request(`/api/admin/payments/${orderId}/sync`, {
+    method: 'POST',
+    headers: getAdminAuthHeaders(),
+  });
 }
 
-export async function fetchAdminInterests(
-  getToken: () => Promise<string | null>
-): Promise<{ interests: AdminInterestRow[] }> {
-  return request('/api/admin/interests', {}, getToken);
+export async function fetchAdminInterests(): Promise<{ interests: AdminInterestRow[] }> {
+  return request('/api/admin/interests', { headers: getAdminAuthHeaders() });
 }
 
-export async function triggerAdminSeed(
-  getToken: () => Promise<string | null>
-): Promise<{ seeded: number; skipped: boolean }> {
-  return request('/api/admin/seed', { method: 'POST' }, getToken);
+export async function triggerAdminSeed(): Promise<{ seeded: number; skipped: boolean }> {
+  return request('/api/admin/seed', {
+    method: 'POST',
+    headers: getAdminAuthHeaders(),
+  });
 }

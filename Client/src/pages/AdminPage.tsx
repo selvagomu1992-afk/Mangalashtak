@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';import {
   BadgeCheck,
   CheckCircle2,
   Database,
@@ -28,7 +27,10 @@ import {
   triggerAdminSeed,
   updateAdminProfile,
 } from '../lib/api';
-import { useAppAuth } from '../lib/clerkSafe';
+import {
+  clearAdminCredentials,
+  saveAdminCredentials,
+} from '../lib/adminAuth';
 import type {
   AdminInterestRow,
   AdminPaymentRow,
@@ -36,7 +38,6 @@ import type {
   AdminStatus,
   Profile,
 } from '../types/matrimony';
-import ClerkAuthNotice from '../components/ClerkAuthNotice';
 
 type AdminProfileRow = Profile & { membership_plan?: string };
 type AdminTab = 'overview' | 'profiles' | 'payments' | 'interests';
@@ -49,8 +50,6 @@ const PLAN_OPTIONS = [
 ];
 
 export default function AdminPage() {
-  const { isLoaded, isSignedIn, getToken } = useAppAuth();
-
   const [adminStatus, setAdminStatus] = useState<AdminStatus | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [tab, setTab] = useState<AdminTab>('profiles');
@@ -70,27 +69,27 @@ export default function AdminPage() {
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [submittingLogin, setSubmittingLogin] = useState(false);
 
   const loadAdminWorkspace = useCallback(async () => {
     setLoadingData(true);
     try {
       const [statsRes, profRes, payRes, intRes] = await Promise.all([
-        fetchAdminStats(getToken),
-        fetchAdminProfiles(
-          {
-            search,
-            verified:
-              verifiedFilter === 'Verified'
-                ? 'true'
-                : verifiedFilter === 'Unverified'
-                ? 'false'
-                : 'All',
-            gender: genderFilter,
-          },
-          getToken
-        ),
-        fetchAdminPayments(getToken),
-        fetchAdminInterests(getToken),
+        fetchAdminStats(),
+        fetchAdminProfiles({
+          search,
+          verified:
+            verifiedFilter === 'Verified'
+              ? 'true'
+              : verifiedFilter === 'Unverified'
+              ? 'false'
+              : 'All',
+          gender: genderFilter,
+        }),
+        fetchAdminPayments(),
+        fetchAdminInterests(),
       ]);
       setStats(statsRes);
       setProfiles(profRes.profiles);
@@ -104,30 +103,23 @@ export default function AdminPage() {
     } finally {
       setLoadingData(false);
     }
-  }, [getToken, search, verifiedFilter, genderFilter]);
+  }, [search, verifiedFilter, genderFilter]);
+
+  const refreshAdminStatus = useCallback(async () => {
+    setCheckingAuth(true);
+    try {
+      const status = await fetchAdminMe();
+      setAdminStatus(status);
+    } catch {
+      setAdminStatus({ isAdmin: false, username: null, configured: false });
+    } finally {
+      setCheckingAuth(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!isLoaded) return;
-    if (!isSignedIn) {
-      setCheckingAuth(false);
-      return;
-    }
-
-    setCheckingAuth(true);
-    fetchAdminMe(getToken)
-      .then((res) => {
-        setAdminStatus(res);
-      })
-      .catch(() => {
-        setAdminStatus({
-          isAdmin: false,
-          userId: null,
-          email: null,
-          configured: false,
-        });
-      })
-      .finally(() => setCheckingAuth(false));
-  }, [isLoaded, isSignedIn, getToken]);
+    refreshAdminStatus();
+  }, [refreshAdminStatus]);
 
   useEffect(() => {
     if (adminStatus?.isAdmin) {
@@ -135,7 +127,39 @@ export default function AdminPage() {
     }
   }, [adminStatus?.isAdmin, loadAdminWorkspace]);
 
-  if (!isLoaded || checkingAuth) {
+  async function handleAdminLogin(event: FormEvent) {
+    event.preventDefault();
+    setSubmittingLogin(true);
+    setLoginError(null);
+    try {
+      saveAdminCredentials(loginForm.username.trim(), loginForm.password);
+      const status = await fetchAdminMe();
+      if (!status.isAdmin) {
+        clearAdminCredentials();
+        throw new Error(status.configured
+          ? 'Invalid admin username or password.'
+          : 'Admin login is not configured on the server.');
+      }
+      setAdminStatus(status);
+      setLoginForm({ username: '', password: '' });
+    } catch (err) {
+      clearAdminCredentials();
+      setLoginError(err instanceof Error ? err.message : 'Admin login failed.');
+    } finally {
+      setSubmittingLogin(false);
+    }
+  }
+
+  function handleAdminSignOut() {
+    clearAdminCredentials();
+    setAdminStatus({ isAdmin: false, username: null, configured: Boolean(adminStatus?.configured) });
+    setStats(null);
+    setProfiles([]);
+    setPayments([]);
+    setInterests([]);
+  }
+
+  if (checkingAuth) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-10">
         <div className="bg-white rounded-2xl border border-[#E8DFD1] p-8 h-72 animate-pulse" />
@@ -143,36 +167,70 @@ export default function AdminPage() {
     );
   }
 
-  if (!isSignedIn) {
-    return <ClerkAuthNotice title="Sign in for Admin Console" />;
-  }
-
   if (!adminStatus?.isAdmin) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12">
-        <div className="bg-white rounded-2xl border border-amber-300 p-8 shadow-sm">
+      <div className="max-w-md w-full mx-auto px-4 py-12">
+        <form
+          onSubmit={handleAdminLogin}
+          className="bg-white rounded-2xl border border-[#E8DFD1] p-8 shadow-sm"
+        >
           <div className="w-12 h-12 rounded-xl bg-amber-100 text-[#B45309] flex items-center justify-center mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <h1 className="font-display text-2xl font-bold text-[#1F1A17]">
-            Admin Authorization Required
+            Admin Sign In
           </h1>
           <p className="text-sm text-[#4B3F39] mt-2 leading-relaxed">
-            Your signed-in Clerk account does not currently have admin access. To grant
-            admin permissions, add your email or Clerk User ID to{' '}
-            <code>Server/.env</code> and restart the server (or set{' '}
-            <code>publicMetadata.role = &quot;admin&quot;</code> in Clerk Dashboard):
+            Restricted console — maximum two admin accounts. Sign in with the admin
+            username and password configured on the server.
           </p>
 
-          <div className="mt-4 bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl p-4 text-xs font-mono text-[#3A2E28] space-y-1.5 break-all">
-            {adminStatus?.email && (
-              <p>ADMIN_EMAILS={adminStatus.email}</p>
-            )}
-            {adminStatus?.userId && (
-              <p>ADMIN_CLERK_IDS={adminStatus.userId}</p>
-            )}
-          </div>
-        </div>
+          <label className="block mt-6 text-xs font-semibold uppercase tracking-wide text-[#6E6058]">
+            Username
+            <input
+              type="text"
+              required
+              autoComplete="username"
+              value={loginForm.username}
+              onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+              className="mt-1.5 w-full rounded-xl border border-[#D9CBB8] px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal focus:outline-none focus:border-[#7A1C24]"
+            />
+          </label>
+
+          <label className="block mt-4 text-xs font-semibold uppercase tracking-wide text-[#6E6058]">
+            Password
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={loginForm.password}
+              onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+              className="mt-1.5 w-full rounded-xl border border-[#D9CBB8] px-3.5 py-2.5 text-sm font-normal normal-case tracking-normal focus:outline-none focus:border-[#7A1C24]"
+            />
+          </label>
+
+          {loginError && (
+            <p className="mt-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+              {loginError}
+            </p>
+          )}
+
+          {adminStatus && !adminStatus.configured && !loginError && (
+            <p className="mt-4 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+              No admin accounts are configured yet. On the server (Render service{' '}
+              <code>mangalashtak</code>), set <code>ADMIN_USERS</code> as{' '}
+              <code>username1:password1,username2:password2</code>.
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submittingLogin}
+            className="mt-6 w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-white paithani-gradient disabled:opacity-60"
+          >
+            {submittingLogin ? 'Signing in...' : 'Sign In to Admin Console'}
+          </button>
+        </form>
       </div>
     );
   }
@@ -180,7 +238,7 @@ export default function AdminPage() {
   async function handleToggleVerify(p: Profile) {
     setBusyId(p.id);
     try {
-      await updateAdminProfile(p.id, { is_verified: !p.is_verified }, getToken);
+      await updateAdminProfile(p.id, { is_verified: !p.is_verified });
       setBanner({
         type: 'success',
         text: `${p.full_name} marked as ${!p.is_verified ? 'Verified' : 'Unverified'}.`,
@@ -199,7 +257,7 @@ export default function AdminPage() {
   async function handleToggleActive(p: Profile) {
     setBusyId(p.id);
     try {
-      await updateAdminProfile(p.id, { is_active: !p.is_active }, getToken);
+      await updateAdminProfile(p.id, { is_active: !p.is_active });
       setBanner({
         type: 'success',
         text: `${p.full_name} is now ${!p.is_active ? 'Active' : 'Hidden'}.`,
@@ -218,7 +276,7 @@ export default function AdminPage() {
   async function handlePlanChange(p: Profile, plan: string) {
     setBusyId(p.id);
     try {
-      await updateAdminProfile(p.id, { membership_plan: plan }, getToken);
+      await updateAdminProfile(p.id, { membership_plan: plan });
       setBanner({
         type: 'success',
         text: `Updated ${p.full_name}'s plan to ${plan}.`,
@@ -238,7 +296,7 @@ export default function AdminPage() {
     if (!window.confirm(`Delete ${p.full_name}'s biodata permanently?`)) return;
     setBusyId(p.id);
     try {
-      await deleteAdminProfile(p.id, getToken);
+      await deleteAdminProfile(p.id);
       setBanner({ type: 'success', text: `Deleted ${p.full_name}.` });
       await loadAdminWorkspace();
     } catch (err) {
@@ -254,7 +312,7 @@ export default function AdminPage() {
   async function handleSyncPayment(orderId: string) {
     setBusyId(orderId);
     try {
-      const res = await syncAdminPayment(orderId, getToken);
+      const res = await syncAdminPayment(orderId);
       setBanner({
         type: 'success',
         text: `Synced order ${orderId}: ${res.payment.status}`,
@@ -273,7 +331,7 @@ export default function AdminPage() {
   async function handleSeed() {
     setBusyId('seed');
     try {
-      const res = await triggerAdminSeed(getToken);
+      const res = await triggerAdminSeed();
       setBanner({
         type: 'success',
         text: `Seed check complete. Inserted ${res.seeded} new sample profiles.`,
@@ -301,11 +359,22 @@ export default function AdminPage() {
             Mangalashtak Maharashtra Admin
           </h1>
           <p className="text-xs text-[#6E6058] mt-0.5">
-            Signed in as {adminStatus.email || adminStatus.userId}
+            Signed in as admin <span className="font-semibold">{adminStatus.username}</span>
+            {typeof adminStatus.accounts === 'number' && (
+              <> • {adminStatus.accounts} admin account{adminStatus.accounts === 1 ? '' : 's'} enabled</>
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleAdminSignOut}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#D9CBB8] bg-white text-[#3A2E28] hover:bg-[#FAF6F0]"
+          >
+            <ShieldAlert className="w-4 h-4 text-[#7A1C24]" />
+            Sign Out
+          </button>
           <button
             type="button"
             disabled={busyId === 'seed'}

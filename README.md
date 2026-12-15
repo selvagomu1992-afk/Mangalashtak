@@ -59,3 +59,18 @@ Use the repository root as the service root directory. The `render.yaml` build c
 - **Start Command:** `npm --prefix Server start`
 
 The client uses same-origin `/api` requests by default. If hosting the frontend separately, set `CLIENT_URL` on the server to its origin (comma-separated for multiple origins).
+
+## Admin Console Access
+
+The admin console (`/admin`) is protected by fixed username + password accounts — independent of Clerk sign-in, and limited to at most two accounts.
+
+Configure them on the server (Render service `mangalashtak`, or `Server/.env` locally) via:
+
+```
+ADMIN_USERS=admin:YourStrongPassword1,owner:YourStrongPassword2
+```
+
+- One account also works (`ADMIN_USERS=admin:YourStrongPassword1`).
+- More than two entries are ignored — only the first two are honored.
+- Leave `ADMIN_USERS` empty to disable the admin console entirely.
+- The page shows a username/password sign-in form; credentials are kept in the browser tab's `sessionStorage` and sent as HTTP Basic authentication over HTTPS. Signing out clears them.

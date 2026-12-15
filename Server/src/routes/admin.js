@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { query, isDatabaseConfigured } from '../db/index.js';
 import { seedDatabase } from '../db/seed.js';
-import { requireApiAuth, requireAdmin, resolveAdminStatus } from '../middleware/auth.js';
+import { requireAdminLogin, resolveAdminLogin } from '../middleware/auth.js';
 import { getCashfreeConfig } from './payments.js';
 
 const router = Router();
@@ -15,18 +15,13 @@ router.use((_req, res, next) => {
   return next();
 });
 
-// GET /api/admin/me - checks whether current signed-in user is an admin
-router.get('/me', requireApiAuth, async (req, res, next) => {
-  try {
-    const status = await resolveAdminStatus(req);
-    return res.json(status);
-  } catch (err) {
-    return next(err);
-  }
+// GET /api/admin/me - reports whether the supplied admin login is valid
+router.get('/me', (_req, res) => {
+  return res.json(resolveAdminLogin(_req));
 });
 
-// All routes below require admin privileges
-router.use(requireAdmin);
+// All routes below require a valid fixed admin username + password
+router.use(requireAdminLogin);
 
 // GET /api/admin/stats - aggregate platform overview
 router.get('/stats', async (_req, res, next) => {

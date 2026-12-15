@@ -1,4 +1,5 @@
 import { clerkClient, clerkMiddleware, getAuth } from '@clerk/express';
+import crypto from 'node:crypto';
 
 export function isClerkConfigured() {
   return Boolean(
@@ -109,4 +110,83 @@ export async function requireAdmin(req, res, next) {
     req.adminStatus = status;
     return next();
   });
+}
+
+// ---------------------------------------------------------------------------
+// Fixed-credential admin login (username + password), maximum two accounts.
+// Configured via ADMIN_USERS="username1:password1,username2:password2".
+
+const MAX_ADMIN_ACCOUNTS = 2;
+
+function parseAdminUsers() {
+  const raw = process.env.ADMIN_USERS || '';
+  return raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .slice(0, MAX_ADMIN_ACCOUNTS)
+    .map((entry) => {
+      const idx = entry.indexOf(':');
+      if (idx <= 0) return null;
+      return {
+        username: entry.slice(0, idx),
+        password: entry.slice(idx + 1),
+      };
+    })
+    .filter((acct) => acct && acct.username && acct.password);
+}
+
+function credentialEquals(expected, provided) {
+  const a = crypto.createHash('sha256').update(String(expected)).digest();
+  const b = crypto.createHash('sha256').update(String(provided)).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+export function resolveAdminLogin(req) {
+  const accounts = parseAdminUsers();
+  const configured = accounts.length > 0;
+
+  const header = req.headers['authorization'] || '';
+  const [scheme, encoded] = header.split(' ');
+  if (scheme !== 'Basic' || !encoded) {
+    return { isAdmin: false, username: null, configured, accounts: accounts.length };
+  }
+
+  let decoded = '';
+  try {
+    decoded = Buffer.from(encoded, 'base64').toString('utf8');
+  } catch {
+    return { isAdmin: false, username: null, configured, accounts: accounts.length };
+  }
+
+  const sep = decoded.indexOf(':');
+  if (sep < 0) {
+    return { isAdmin: false, username: null, configured, accounts: accounts.length };
+  }
+
+  const username = decoded.slice(0, sep);
+  const password = decoded.slice(sep + 1);
+  const account = accounts.find((acct) => credentialEquals(acct.username, username));
+  const isAdmin = Boolean(account && credentialEquals(account.password, password));
+
+  return {
+    isAdmin,
+    username: isAdmin ? username : null,
+    configured,
+    accounts: accounts.length,
+  };
+}
+
+export function requireAdminLogin(req, res, next) {
+  const status = resolveAdminLogin(req);
+  if (!status.isAdmin) {
+    res.set('WWW-Authenticate', 'Basic realm="mangalashtak-admin", charset="UTF-8"');
+    return res.status(401).json({
+      error: status.configured
+        ? 'Invalid admin username or password.'
+        : 'Admin login is not configured. Set ADMIN_USERS on the server as username1:password1,username2:password2.',
+    });
+  }
+  req.adminLogin = status;
+  return next();
 }

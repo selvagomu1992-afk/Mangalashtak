@@ -133,9 +133,9 @@ export interface ActiveMembership {
 
 export interface AdminStatus {
   isAdmin: boolean;
-  userId: string | null;
-  email: string | null;
+  username: string | null;
   configured: boolean;
+  accounts?: number;
 }
 
 export interface AdminStats {

@@ -41,7 +41,5 @@ services:
         sync: false
       - key: CASHFREE_ENV
         value: production
-      - key: ADMIN_EMAILS
-        sync: false
-      - key: ADMIN_CLERK_IDS
+      - key: ADMIN_USERS
         sync: false

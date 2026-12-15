@@ -1,23 +1,11 @@
 import { Link, NavLink } from 'react-router-dom';
 import { Crown, HeartHandshake, LogOut, Menu, Search, ShieldCheck, UserCheck, Users, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { fetchAdminMe } from '../lib/api';
+import { useState } from 'react';
 import { SafeUserButton, useAppAuth } from '../lib/clerkSafe';
 
 export default function Navbar() {
-  const { isSignedIn, getToken, signOut } = useAppAuth();
+  const { isSignedIn, signOut } = useAppAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    if (!isSignedIn) {
-      setIsAdmin(false);
-      return;
-    }
-    fetchAdminMe(getToken)
-      .then((res) => setIsAdmin(Boolean(res.isAdmin)))
-      .catch(() => setIsAdmin(false));
-  }, [isSignedIn, getToken]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -72,12 +60,10 @@ export default function Navbar() {
               <Crown className="w-4 h-4 text-[#D97706]" />
               Membership
             </NavLink>
-            {isAdmin && (
-              <NavLink to="/admin" className={navLinkClass}>
-                <ShieldCheck className="w-4 h-4 text-[#7A1C24]" />
-                Admin
-              </NavLink>
-            )}
+            <NavLink to="/admin" className={navLinkClass}>
+              <ShieldCheck className="w-4 h-4 text-[#7A1C24]" />
+              Admin
+            </NavLink>
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
@@ -162,16 +148,14 @@ export default function Navbar() {
             <Crown className="w-4 h-4 text-[#D97706]" />
             Membership
           </NavLink>
-          {isAdmin && (
-            <NavLink
-              to="/admin"
-              onClick={() => setMobileOpen(false)}
-              className={navLinkClass}
-            >
-              <ShieldCheck className="w-4 h-4 text-[#7A1C24]" />
-              Admin
-            </NavLink>
-          )}
+          <NavLink
+            to="/admin"
+            onClick={() => setMobileOpen(false)}
+            className={navLinkClass}
+          >
+            <ShieldCheck className="w-4 h-4 text-[#7A1C24]" />
+            Admin
+          </NavLink>
 
           <div className="pt-2 border-t border-[#E8DFD1] flex items-center justify-between">
             {isSignedIn ? (
