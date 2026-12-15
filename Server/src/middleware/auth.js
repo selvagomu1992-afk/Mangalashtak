@@ -113,10 +113,10 @@ export async function requireAdmin(req, res, next) {
 }
 
 // ---------------------------------------------------------------------------
-// Fixed-credential admin login (username + password), maximum two accounts.
-// Configured via ADMIN_USERS="username1:password1,username2:password2".
+// Fixed-credential admin login (username + password), limited to one account.
+// Configured via ADMIN_USERS="username:password".
 
-const MAX_ADMIN_ACCOUNTS = 2;
+const MAX_ADMIN_ACCOUNTS = 1;
 
 function parseAdminUsers() {
   const raw = process.env.ADMIN_USERS || '';
@@ -184,7 +184,7 @@ export function requireAdminLogin(req, res, next) {
     return res.status(401).json({
       error: status.configured
         ? 'Invalid admin username or password.'
-        : 'Admin login is not configured. Set ADMIN_USERS on the server as username1:password1,username2:password2.',
+        : 'Admin login is not configured. Set ADMIN_USERS on the server as username:password.',
     });
   }
   req.adminLogin = status;

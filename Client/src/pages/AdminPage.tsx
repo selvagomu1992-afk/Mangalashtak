@@ -181,7 +181,7 @@ export default function AdminPage() {
             Admin Sign In
           </h1>
           <p className="text-sm text-[#4B3F39] mt-2 leading-relaxed">
-            Restricted console — maximum two admin accounts. Sign in with the admin
+            Restricted console — one admin account only. Sign in with the admin
             username and password configured on the server.
           </p>
 
@@ -219,7 +219,7 @@ export default function AdminPage() {
             <p className="mt-4 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
               No admin accounts are configured yet. On the server (Render service{' '}
               <code>mangalashtak</code>), set <code>ADMIN_USERS</code> as{' '}
-              <code>username1:password1,username2:password2</code>.
+              <code>username:password</code>.
             </p>
           )}
 
