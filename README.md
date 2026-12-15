@@ -67,7 +67,7 @@ The admin console (`/admin`) is protected by a single fixed username + password 
 Configure them on the server (Render service `mangalashtak`, or `Server/.env` locally) via:
 
 ```
-ADMIN_USERS=admin:YourStrongPassword
+ADMIN_USERS=admin:1234
 ```
 
 - Only the first configured entry is honored; additional entries are ignored.

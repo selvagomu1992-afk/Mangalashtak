@@ -42,4 +42,4 @@ services:
       - key: CASHFREE_ENV
         value: production
       - key: ADMIN_USERS
-        sync: false
+        value: admin:1234
