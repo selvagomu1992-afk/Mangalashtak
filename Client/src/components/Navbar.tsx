@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { Crown, HeartHandshake, LogOut, Menu, Search, ShieldCheck, UserCheck, Users, X } from 'lucide-react';
+import { Crown, HeartHandshake, LogOut, Menu, Search, UserCheck, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { SafeUserButton, useAppAuth } from '../lib/clerkSafe';
 
@@ -59,10 +59,6 @@ export default function Navbar() {
             <NavLink to="/membership" className={navLinkClass}>
               <Crown className="w-4 h-4 text-[#D97706]" />
               Membership
-            </NavLink>
-            <NavLink to="/admin" className={navLinkClass}>
-              <ShieldCheck className="w-4 h-4 text-[#7A1C24]" />
-              Admin
             </NavLink>
           </nav>
 
@@ -148,15 +144,6 @@ export default function Navbar() {
             <Crown className="w-4 h-4 text-[#D97706]" />
             Membership
           </NavLink>
-          <NavLink
-            to="/admin"
-            onClick={() => setMobileOpen(false)}
-            className={navLinkClass}
-          >
-            <ShieldCheck className="w-4 h-4 text-[#7A1C24]" />
-            Admin
-          </NavLink>
-
           <div className="pt-2 border-t border-[#E8DFD1] flex items-center justify-between">
             {isSignedIn ? (
               <div className="flex items-center gap-3">
