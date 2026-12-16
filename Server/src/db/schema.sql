@@ -47,6 +47,19 @@ CREATE TABLE IF NOT EXISTS profiles (
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS membership_plan TEXT NOT NULL DEFAULT 'Free';
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS membership_expires_at TIMESTAMPTZ;
 
+CREATE TABLE IF NOT EXISTS membership_plans (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  marathi TEXT NOT NULL DEFAULT '',
+  duration_label TEXT NOT NULL,
+  duration_days INTEGER NOT NULL CHECK (duration_days > 0),
+  amount_inr INTEGER NOT NULL CHECK (amount_inr > 0),
+  is_popular BOOLEAN NOT NULL DEFAULT FALSE,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  features JSONB NOT NULL DEFAULT '[]'::jsonb
+);
+
 CREATE INDEX IF NOT EXISTS idx_profiles_gender ON profiles(gender);
 CREATE INDEX IF NOT EXISTS idx_profiles_district ON profiles(district);
 CREATE INDEX IF NOT EXISTS idx_profiles_community ON profiles(community);

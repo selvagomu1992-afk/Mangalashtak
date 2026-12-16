@@ -280,6 +280,10 @@ export default function MembershipPage() {
             />
           ))}
         </div>
+      ) : plans.length === 0 ? (
+        <div className="rounded-2xl border border-[#E8DFD1] bg-white p-8 text-center text-sm text-[#6E6058]">
+          No membership plans are currently available. Please check back later.
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {plans.map((plan) => {

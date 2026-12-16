@@ -73,3 +73,4 @@ ADMIN_USERS=admin:1234
 - Only the first configured entry is honored; additional entries are ignored.
 - Leave `ADMIN_USERS` empty to disable the admin console entirely.
 - The page shows a username/password sign-in form; credentials are kept in the browser tab's `sessionStorage` and sent as HTTP Basic authentication over HTTPS. Signing out clears them.
+- Use the **Membership Control** tab to edit plan names, pricing, duration, features, and availability. Changes are saved in Neon and immediately used by the public Membership page and checkout.

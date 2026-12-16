@@ -1,6 +1,7 @@
 import type {
   ActiveMembership,
   AdminInterestRow,
+  AdminMembershipPlan,
   AdminPaymentRow,
   AdminStats,
   AdminStatus,
@@ -230,6 +231,20 @@ export async function fetchAdminMe(): Promise<AdminStatus> {
 
 export async function fetchAdminStats(): Promise<AdminStats> {
   return request<AdminStats>('/api/admin/stats', { headers: getAdminAuthHeaders() });
+}
+
+export async function fetchAdminMembershipPlans(): Promise<{ plans: AdminMembershipPlan[] }> {
+  return request('/api/admin/membership-plans', { headers: getAdminAuthHeaders() });
+}
+
+export async function updateAdminMembershipPlan(
+  plan: AdminMembershipPlan
+): Promise<{ plan: AdminMembershipPlan }> {
+  return request(`/api/admin/membership-plans/${encodeURIComponent(plan.id)}`, {
+    method: 'PUT',
+    headers: getAdminAuthHeaders(),
+    body: JSON.stringify(plan),
+  });
 }
 
 export async function fetchAdminProfiles(

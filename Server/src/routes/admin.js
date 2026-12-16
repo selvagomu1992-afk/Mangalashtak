@@ -2,7 +2,11 @@ import { Router } from 'express';
 import { query, isDatabaseConfigured } from '../db/index.js';
 import { seedDatabase } from '../db/seed.js';
 import { requireAdminLogin, resolveAdminLogin } from '../middleware/auth.js';
-import { getCashfreeConfig } from './payments.js';
+import {
+  ensureMembershipPlans,
+  getCashfreeConfig,
+  serializeMembershipPlan,
+} from './payments.js';
 
 const router = Router();
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,6 +26,78 @@ router.get('/me', (_req, res) => {
 
 // All routes below require a valid fixed admin username + password
 router.use(requireAdminLogin);
+
+// GET /api/admin/membership-plans - list editable plan catalog
+router.get('/membership-plans', async (_req, res, next) => {
+  try {
+    await ensureMembershipPlans();
+    const { rows } = await query(
+      'SELECT * FROM membership_plans ORDER BY sort_order ASC, id ASC'
+    );
+    return res.json({ plans: rows.map(serializeMembershipPlan) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// PUT /api/admin/membership-plans/:id - update a plan shown on the public Membership page
+router.put('/membership-plans/:id', async (req, res, next) => {
+  try {
+    const {
+      name,
+      marathi,
+      durationLabel,
+      durationDays,
+      amountInr,
+      popular,
+      active,
+      features,
+    } = req.body;
+    const cleanFeatures = Array.isArray(features)
+      ? features.map((feature) => typeof feature === 'string' ? feature.trim() : '')
+      : [];
+
+    if (
+      typeof name !== 'string' || !name.trim() || name.trim().length > 100 ||
+      typeof marathi !== 'string' || marathi.trim().length > 150 ||
+      typeof durationLabel !== 'string' || !durationLabel.trim() || durationLabel.trim().length > 60 ||
+      !Number.isInteger(durationDays) || durationDays < 1 || durationDays > 2147483647 ||
+      !Number.isInteger(amountInr) || amountInr < 1 || amountInr > 2147483647 ||
+      typeof popular !== 'boolean' ||
+      typeof active !== 'boolean' ||
+      cleanFeatures.length === 0 ||
+      cleanFeatures.length > 20 ||
+      cleanFeatures.some((feature) => !feature || feature.length > 240)
+    ) {
+      return res.status(400).json({ error: 'Provide valid plan details and at least one feature.' });
+    }
+
+    const { rows } = await query(
+      `UPDATE membership_plans
+       SET name = $1, marathi = $2, duration_label = $3, duration_days = $4,
+           amount_inr = $5, is_popular = $6, is_active = $7, features = $8::jsonb
+       WHERE id = $9
+       RETURNING *`,
+      [
+        name.trim(),
+        marathi.trim(),
+        durationLabel.trim(),
+        durationDays,
+        amountInr,
+        popular,
+        active,
+        JSON.stringify(cleanFeatures),
+        req.params.id,
+      ]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Membership plan not found.' });
+    }
+    return res.json({ plan: serializeMembershipPlan(rows[0]) });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 // GET /api/admin/stats - aggregate platform overview
 router.get('/stats', async (_req, res, next) => {

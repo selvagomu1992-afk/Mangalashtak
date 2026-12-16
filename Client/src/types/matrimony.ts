@@ -110,6 +110,11 @@ export interface MembershipPlan {
   features: string[];
 }
 
+export interface AdminMembershipPlan extends MembershipPlan {
+  popular: boolean;
+  active: boolean;
+}
+
 export interface PaymentRecord {
   id: string;
   order_id: string;

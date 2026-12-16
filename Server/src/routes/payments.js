@@ -70,6 +70,43 @@ export function getCashfreeConfig() {
   };
 }
 
+export async function ensureMembershipPlans() {
+  for (const [index, plan] of MEMBERSHIP_PLANS.entries()) {
+    await query(
+      `INSERT INTO membership_plans (
+        id, name, marathi, duration_label, duration_days, amount_inr,
+        is_popular, is_active, sort_order, features
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, $8, $9::jsonb)
+      ON CONFLICT (id) DO NOTHING`,
+      [
+        plan.id,
+        plan.name,
+        plan.marathi,
+        plan.durationLabel,
+        plan.durationDays,
+        plan.amountInr,
+        Boolean(plan.popular),
+        index,
+        JSON.stringify(plan.features),
+      ]
+    );
+  }
+}
+
+export function serializeMembershipPlan(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    marathi: row.marathi,
+    durationLabel: row.duration_label,
+    durationDays: row.duration_days,
+    amountInr: row.amount_inr,
+    popular: row.is_popular,
+    features: row.features,
+    active: row.is_active,
+  };
+}
+
 function sanitizePhone(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (digits.length >= 10) {
@@ -90,13 +127,27 @@ async function activateMembership(clerkUserId, planName, durationDays) {
 }
 
 // GET /api/payments/plans
-router.get('/plans', (_req, res) => {
-  const cf = getCashfreeConfig();
-  res.json({
-    plans: MEMBERSHIP_PLANS,
-    cashfreeConfigured: cf.configured,
-    environment: cf.env,
-  });
+router.get('/plans', async (_req, res, next) => {
+  try {
+    if (!isDatabaseConfigured()) {
+      return res.status(503).json({ error: 'Neon database is not configured.' });
+    }
+
+    await ensureMembershipPlans();
+    const { rows } = await query(
+      `SELECT * FROM membership_plans
+       WHERE is_active = TRUE
+       ORDER BY sort_order ASC, id ASC`
+    );
+    const cf = getCashfreeConfig();
+    return res.json({
+      plans: rows.map(serializeMembershipPlan),
+      cashfreeConfigured: cf.configured,
+      environment: cf.env,
+    });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // GET /api/payments/me
@@ -155,7 +206,17 @@ router.post('/create-order', requireApiAuth, async (req, res, next) => {
     }
 
     const { plan_id, customer_name, customer_email, customer_phone } = req.body;
-    const plan = MEMBERSHIP_PLANS.find((p) => p.id === plan_id);
+    if (typeof plan_id !== 'string' || !plan_id) {
+      return res.status(400).json({ error: 'A valid membership plan is required.' });
+    }
+
+    await ensureMembershipPlans();
+    const { rows: planRows } = await query(
+      `SELECT * FROM membership_plans
+       WHERE id = $1 AND is_active = TRUE`,
+      [plan_id]
+    );
+    const plan = planRows[0] ? serializeMembershipPlan(planRows[0]) : null;
     if (!plan) {
       return res.status(400).json({ error: 'Invalid membership plan selected.' });
     }

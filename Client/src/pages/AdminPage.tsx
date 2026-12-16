@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';import {
+import { Link } from 'react-router-dom';
+import {
   BadgeCheck,
   CheckCircle2,
   Database,
@@ -8,6 +9,7 @@ import { Link } from 'react-router-dom';import {
   Heart,
   IndianRupee,
   RefreshCw,
+  Save,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -19,12 +21,14 @@ import { Link } from 'react-router-dom';import {
 import {
   deleteAdminProfile,
   fetchAdminInterests,
+  fetchAdminMembershipPlans,
   fetchAdminMe,
   fetchAdminPayments,
   fetchAdminProfiles,
   fetchAdminStats,
   syncAdminPayment,
   triggerAdminSeed,
+  updateAdminMembershipPlan,
   updateAdminProfile,
 } from '../lib/api';
 import {
@@ -33,6 +37,7 @@ import {
 } from '../lib/adminAuth';
 import type {
   AdminInterestRow,
+  AdminMembershipPlan,
   AdminPaymentRow,
   AdminStats,
   AdminStatus,
@@ -40,14 +45,7 @@ import type {
 } from '../types/matrimony';
 
 type AdminProfileRow = Profile & { membership_plan?: string };
-type AdminTab = 'overview' | 'profiles' | 'payments' | 'interests';
-
-const PLAN_OPTIONS = [
-  'Free',
-  'ShubhVivah Gold',
-  'Mangal Platinum',
-  'Rajashri Lifetime',
-];
+type AdminTab = 'overview' | 'profiles' | 'membership' | 'payments' | 'interests';
 
 export default function AdminPage() {
   const [adminStatus, setAdminStatus] = useState<AdminStatus | null>(null);
@@ -56,6 +54,7 @@ export default function AdminPage() {
 
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [profiles, setProfiles] = useState<AdminProfileRow[]>([]);
+  const [membershipPlans, setMembershipPlans] = useState<AdminMembershipPlan[]>([]);
   const [payments, setPayments] = useState<AdminPaymentRow[]>([]);
   const [interests, setInterests] = useState<AdminInterestRow[]>([]);
   const [detailProfile, setDetailProfile] = useState<AdminProfileRow | null>(null);
@@ -76,7 +75,7 @@ export default function AdminPage() {
   const loadAdminWorkspace = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [statsRes, profRes, payRes, intRes] = await Promise.all([
+      const [statsRes, profRes, plansRes, payRes, intRes] = await Promise.all([
         fetchAdminStats(),
         fetchAdminProfiles({
           search,
@@ -88,11 +87,13 @@ export default function AdminPage() {
               : 'All',
           gender: genderFilter,
         }),
+        fetchAdminMembershipPlans(),
         fetchAdminPayments(),
         fetchAdminInterests(),
       ]);
       setStats(statsRes);
       setProfiles(profRes.profiles);
+      setMembershipPlans(plansRes.plans);
       setPayments(payRes.payments);
       setInterests(intRes.interests);
     } catch (err) {
@@ -347,6 +348,40 @@ export default function AdminPage() {
     }
   }
 
+  function updatePlanDraft(planId: string, update: Partial<AdminMembershipPlan>) {
+    setMembershipPlans((current) =>
+      current.map((plan) => plan.id === planId ? { ...plan, ...update } : plan)
+    );
+  }
+
+  async function handleSaveMembershipPlan(plan: AdminMembershipPlan) {
+    const key = `plan-${plan.id}`;
+    setBusyId(key);
+    try {
+      const result = await updateAdminMembershipPlan(plan);
+      setMembershipPlans((current) =>
+        current.map((item) => item.id === plan.id ? result.plan : item)
+      );
+      setBanner({
+        type: 'success',
+        text: `${result.plan.name} saved. Changes are now live on the Membership page.`,
+      });
+    } catch (err) {
+      setBanner({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Membership plan update failed.',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const planOptions = Array.from(new Set([
+    'Free',
+    ...membershipPlans.map((plan) => plan.name),
+    ...profiles.map((profile) => profile.membership_plan).filter((plan): plan is string => Boolean(plan)),
+  ]));
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -482,6 +517,7 @@ export default function AdminPage() {
         {(
           [
             { id: 'profiles', label: `Profiles (${profiles.length})` },
+            { id: 'membership', label: 'Membership Control' },
             { id: 'payments', label: `Cashfree Orders (${payments.length})` },
             { id: 'interests', label: `Interests (${interests.length})` },
             { id: 'overview', label: 'Maharashtra Insights' },
@@ -581,7 +617,7 @@ export default function AdminPage() {
                           onChange={(e) => handlePlanChange(p, e.target.value)}
                           className="rounded-lg border border-[#D9CBB8] px-2.5 py-1 text-xs bg-white"
                         >
-                          {PLAN_OPTIONS.map((opt) => (
+                          {planOptions.map((opt) => (
                             <option key={opt} value={opt}>
                               {opt}
                             </option>
@@ -660,6 +696,138 @@ export default function AdminPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {tab === 'membership' && (
+        <section className="space-y-4">
+          <div className="rounded-2xl border border-[#E8DFD1] bg-white p-5">
+            <h2 className="font-display text-xl font-bold text-[#1F1A17]">
+              Membership plan catalog
+            </h2>
+            <p className="mt-1 text-sm text-[#6E6058]">
+              Saved changes immediately update the plans and checkout prices shown on the public Membership page.
+              Inactive plans are hidden and cannot be purchased.
+            </p>
+          </div>
+          {membershipPlans.map((plan) => {
+            const saving = busyId === `plan-${plan.id}`;
+            return (
+              <form
+                key={plan.id}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void handleSaveMembershipPlan(plan);
+                }}
+                className="rounded-2xl border border-[#E8DFD1] bg-white p-5"
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#1F1A17]">
+                      {plan.name}
+                    </h3>
+                    <p className="text-xs text-[#6E6058]">Plan ID: {plan.id}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4 text-sm">
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={plan.active}
+                        onChange={(event) => updatePlanDraft(plan.id, { active: event.target.checked })}
+                      />
+                      Available on Membership page
+                    </label>
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={plan.popular}
+                        onChange={(event) => updatePlanDraft(plan.id, { popular: event.target.checked })}
+                      />
+                      Mark as popular
+                    </label>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <label className="text-xs font-semibold text-[#5C4D44]">
+                    Plan name
+                    <input
+                      required
+                      maxLength={100}
+                      value={plan.name}
+                      onChange={(event) => updatePlanDraft(plan.id, { name: event.target.value })}
+                      className="mt-1 w-full rounded-xl border border-[#D9CBB8] px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-[#5C4D44]">
+                    Marathi name
+                    <input
+                      maxLength={150}
+                      value={plan.marathi}
+                      onChange={(event) => updatePlanDraft(plan.id, { marathi: event.target.value })}
+                      className="mt-1 w-full rounded-xl border border-[#D9CBB8] px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-[#5C4D44]">
+                    Duration label
+                    <input
+                      required
+                      maxLength={60}
+                      value={plan.durationLabel}
+                      onChange={(event) => updatePlanDraft(plan.id, { durationLabel: event.target.value })}
+                      className="mt-1 w-full rounded-xl border border-[#D9CBB8] px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-[#5C4D44]">
+                    Duration in days
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={plan.durationDays}
+                      onChange={(event) => updatePlanDraft(plan.id, { durationDays: Number(event.target.value) })}
+                      className="mt-1 w-full rounded-xl border border-[#D9CBB8] px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-[#5C4D44]">
+                    Price (INR)
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={plan.amountInr}
+                      onChange={(event) => updatePlanDraft(plan.id, { amountInr: Number(event.target.value) })}
+                      className="mt-1 w-full rounded-xl border border-[#D9CBB8] px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-[#5C4D44] sm:col-span-2 lg:col-span-1">
+                    Plan features (one per line)
+                    <textarea
+                      required
+                      rows={4}
+                      value={plan.features.join('\n')}
+                      onChange={(event) => updatePlanDraft(plan.id, {
+                        features: event.target.value.split('\n').map((feature) => feature.trim()).filter(Boolean),
+                      })}
+                      className="mt-1 w-full rounded-xl border border-[#D9CBB8] px-3 py-2 text-sm font-normal"
+                    />
+                  </label>
+                </div>
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#7A1C24] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                  >
+                    <Save className="h-4 w-4" />
+                    {saving ? 'Saving...' : 'Save plan'}
+                  </button>
+                </div>
+              </form>
+            );
+          })}
+        </section>
       )}
 
       {/* Cashfree Payments Tab */}
